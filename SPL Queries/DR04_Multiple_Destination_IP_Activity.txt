@@ -1,0 +1,10 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval dest_ip=mvindex(fields,4)
+| bin _time span=5m
+| stats count as total_requests dc(dest_ip) as unique_destinations by _time src_ip
+| where unique_destinations>=10
+| eval detection_rule="DR04 - Multiple Destination IP Activity"
+| sort 0 - unique_destinations - total_requests
+| table _time src_ip total_requests unique_destinations detection_rule

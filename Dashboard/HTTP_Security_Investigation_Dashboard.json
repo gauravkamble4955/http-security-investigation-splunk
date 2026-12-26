@@ -1,0 +1,385 @@
+{
+    "title": "HTTP Security Investigation Dashboard",
+    "description": "Historical HTTP security investigation dashboard for monitoring traffic distributions, scanner-identifying activity, suspicious behavioural indicators and chronological activity patterns using Splunk SIEM.",
+    "inputs": {
+        "input_global_trp": {
+            "options": {
+                "defaultValue": "0,now",
+                "token": "global_time"
+            },
+            "title": "Global Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$",
+                        "sampleRatio": 1
+                    }
+                }
+            },
+            "ds.spl2": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            }
+        },
+        "visualizations": {
+            "global": {
+                "showProgressBar": true
+            }
+        }
+    },
+    "visualizations": {
+        "viz_2YvGUgLP": {
+            "dataSources": {
+                "primary": "ds_55gKsDwT"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Unique Destination IPs",
+            "type": "splunk.singlevalue"
+        },
+        "viz_5YWn0G0u": {
+            "dataSources": {
+                "primary": "ds_K4EacuSA"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Unique Source IPs",
+            "type": "splunk.singlevalue"
+        },
+        "viz_Bro6Wecm": {
+            "dataSources": {
+                "primary": "ds_7fQFyzI5"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Scanner-Identifying Events",
+            "type": "splunk.singlevalue"
+        },
+        "viz_ECqBw6yD": {
+            "dataSources": {
+                "primary": "ds_kPifpltt"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Total HTTP Events",
+            "type": "splunk.singlevalue"
+        },
+        "viz_http_methods": {
+            "dataSources": {
+                "primary": "ds_http_methods"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "HTTP Request Methods",
+            "type": "splunk.pie"
+        },
+        "viz_http_status": {
+            "dataSources": {
+                "primary": "ds_http_status"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "HTTP Status Codes",
+            "type": "splunk.bar"
+        },
+        "viz_http_timeline": {
+            "dataSources": {
+                "primary": "ds_http_timeline"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "HTTP Activity Timeline",
+            "type": "splunk.line"
+        },
+        "viz_scanner_distribution": {
+            "dataSources": {
+                "primary": "ds_scanner_distribution"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Scanner Activity Distribution",
+            "type": "splunk.pie"
+        },
+        "viz_top_destinations": {
+            "dataSources": {
+                "primary": "ds_top_destinations"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Top Destination IP Addresses",
+            "type": "splunk.bar"
+        },
+        "viz_top_sources": {
+            "dataSources": {
+                "primary": "ds_top_sources"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Top Source IP Addresses",
+            "type": "splunk.bar"
+        },
+        "viz_top_uris": {
+            "dataSources": {
+                "primary": "ds_top_uris"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Top Requested URIs",
+            "type": "splunk.bar"
+        },
+        "viz_top_user_agents": {
+            "dataSources": {
+                "primary": "ds_top_user_agents"
+            },
+            "options": {},
+            "showProgressBar": true,
+            "title": "Top User-Agents",
+            "type": "splunk.bar"
+        }
+    },
+    "dataSources": {
+        "ds_55gKsDwT": {
+            "name": "Unique Destination IPs search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval dest_ip=mvindex(split(_raw,urldecode(\"%09\")),4)\n| stats dc(dest_ip) as unique_destination_ips"
+            },
+            "type": "ds.search"
+        },
+        "ds_7fQFyzI5": {
+            "name": "Scanner-Identifying Events search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval user_agent=lower(mvindex(split(_raw,urldecode(\"%09\")),11))\n| eval scanner_flag=if(like(user_agent,\"%dirbuster%\") OR like(user_agent,\"%nmap%\") OR like(user_agent,\"%nikto%\"),1,0)\n| stats sum(scanner_flag) as scanner_events\n| eval scanner_events=coalesce(scanner_events,0)"
+            },
+            "type": "ds.search"
+        },
+        "ds_K4EacuSA": {
+            "name": "Unique Source IPs search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval src_ip=mvindex(split(_raw,urldecode(\"%09\")),2)\n| stats dc(src_ip) as unique_source_ips"
+            },
+            "type": "ds.search"
+        },
+        "ds_http_methods": {
+            "name": "HTTP Request Methods search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval method=mvindex(split(_raw,urldecode(\"%09\")),7)\n| eval method_category=case(method=\"HEAD\",\"HEAD\",method=\"GET\",\"GET\",method=\"POST\",\"POST\",true(),\"Other Methods\")\n| stats count as total_requests by method_category\n| sort - total_requests"
+            },
+            "type": "ds.search"
+        },
+        "ds_http_status": {
+            "name": "HTTP Status Codes search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval status_code=mvindex(split(_raw,urldecode(\"%09\")),14)\n| eval status_category=case(isnull(status_code),\"Missing\",status_code=\"-\",\"Unspecified\",in(status_code,\"200\",\"303\",\"400\",\"403\",\"404\"),status_code,true(),\"Other Status Codes\")\n| stats count as total_requests by status_category\n| sort - total_requests"
+            },
+            "type": "ds.search"
+        },
+        "ds_http_timeline": {
+            "name": "HTTP Activity Timeline search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| timechart span=1h count as total_requests\n| fillnull value=0"
+            },
+            "type": "ds.search"
+        },
+        "ds_kPifpltt": {
+            "name": "Total HTTP Events search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| stats count as total_http_events"
+            },
+            "type": "ds.search"
+        },
+        "ds_scanner_distribution": {
+            "name": "Scanner Activity Distribution search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval user_agent=lower(mvindex(split(_raw,urldecode(\"%09\")),11))\n| eval scanner_category=case(like(user_agent,\"%dirbuster%\"),\"DirBuster\",like(user_agent,\"%nikto%\"),\"Nikto\",like(user_agent,\"%nmap%\"),\"Nmap\",true(),\"Other\")\n| where scanner_category!=\"Other\"\n| stats count as total_requests by scanner_category\n| sort - total_requests"
+            },
+            "type": "ds.search"
+        },
+        "ds_top_destinations": {
+            "name": "Top Destination IP Addresses search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval dest_ip=mvindex(split(_raw,urldecode(\"%09\")),4)\n| stats count as total_requests by dest_ip\n| sort - total_requests\n| head 10"
+            },
+            "type": "ds.search"
+        },
+        "ds_top_sources": {
+            "name": "Top Source IP Addresses search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval src_ip=mvindex(split(_raw,urldecode(\"%09\")),2)\n| stats count as total_requests by src_ip\n| sort - total_requests\n| head 10"
+            },
+            "type": "ds.search"
+        },
+        "ds_top_uris": {
+            "name": "Top Requested URIs search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval uri=mvindex(split(_raw,urldecode(\"%09\")),9)\n| eval uri=coalesce(uri,\"Missing\")\n| fields uri\n| top limit=10 uri\n| rename count as total_requests\n| table uri total_requests"
+            },
+            "type": "ds.search"
+        },
+        "ds_top_user_agents": {
+            "name": "Top User-Agents search",
+            "options": {
+                "query": "index=main sourcetype=ICC_HTTP\n| eval user_agent=mvindex(split(_raw,urldecode(\"%09\")),11)\n| eval user_agent=coalesce(user_agent,\"Missing\")\n| fields user_agent\n| top limit=10 user_agent\n| rename count as total_requests\n| table user_agent total_requests"
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_global_trp"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "options": {
+                    "height": 2080,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_ECqBw6yD",
+                        "position": {
+                            "h": 200,
+                            "w": 360,
+                            "x": 0,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5YWn0G0u",
+                        "position": {
+                            "h": 200,
+                            "w": 360,
+                            "x": 360,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_2YvGUgLP",
+                        "position": {
+                            "h": 200,
+                            "w": 360,
+                            "x": 720,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_Bro6Wecm",
+                        "position": {
+                            "h": 200,
+                            "w": 360,
+                            "x": 1080,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_http_methods",
+                        "position": {
+                            "h": 340,
+                            "w": 720,
+                            "x": 0,
+                            "y": 200
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_http_status",
+                        "position": {
+                            "h": 340,
+                            "w": 720,
+                            "x": 720,
+                            "y": 200
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_top_sources",
+                        "position": {
+                            "h": 340,
+                            "w": 720,
+                            "x": 0,
+                            "y": 540
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_top_destinations",
+                        "position": {
+                            "h": 340,
+                            "w": 720,
+                            "x": 720,
+                            "y": 540
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_top_uris",
+                        "position": {
+                            "h": 300,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 880
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_top_user_agents",
+                        "position": {
+                            "h": 300,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 1180
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_scanner_distribution",
+                        "position": {
+                            "h": 300,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 1480
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_http_timeline",
+                        "position": {
+                            "h": 300,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 1780
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "options": {},
+        "tabs": {
+            "items": [
+                {
+                    "label": "HTTP Security Overview",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    },
+    "applicationProperties": {
+        "hideEdit": false,
+        "hideExport": false
+    }
+}

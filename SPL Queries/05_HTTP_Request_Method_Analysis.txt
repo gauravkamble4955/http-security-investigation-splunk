@@ -1,0 +1,9 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval method=mvindex(fields,7)
+| eval method=coalesce(method,"Missing")
+| stats count as total_requests by method
+| eventstats sum(total_requests) as overall_requests
+| eval percentage=round(total_requests/overall_requests*100,2)
+| sort - total_requests
+| table method total_requests percentage

@@ -1,0 +1,5 @@
+index=main sourcetype=ICC_HTTP
+| eval uri=mvindex(split(_raw,urldecode("%09")),9)
+| eval uri=coalesce(uri,"Missing")
+| fields uri
+| top limit=20 uri

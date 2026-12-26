@@ -1,0 +1,5 @@
+index=main sourcetype=ICC_HTTP
+| eval user_agent=lower(mvindex(split(_raw,urldecode("%09")),11))
+| eval scanner_flag=if(like(user_agent,"%dirbuster%") OR like(user_agent,"%nmap%") OR like(user_agent,"%nikto%"),1,0)
+| stats sum(scanner_flag) as scanner_events
+| eval scanner_events=coalesce(scanner_events,0)

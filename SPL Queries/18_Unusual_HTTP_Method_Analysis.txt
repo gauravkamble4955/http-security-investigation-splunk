@@ -1,0 +1,16 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval method=coalesce(mvindex(fields,7),"Missing")
+| eval status_code=coalesce(mvindex(fields,14),"Missing")
+| where NOT method IN ("GET","HEAD","POST")
+| eval method_category=case(
+    method="Missing" OR method="-","Missing or Unspecified",
+    method IN ("OPTIONS","PUT","DELETE","CONNECT","TRACE","PATCH"),"Other Standard Methods",
+    method IN ("PROPFIND","PROPPATCH","SEARCH","MKCOL","COPY","MOVE","LOCK","UNLOCK"),"Extended Methods",
+    true(),"Other Method Values"
+)
+| stats count as total_events count(eval(status_code="200")) as responses_200 count(eval(status_code="404")) as responses_404 count(eval(status_code="405")) as responses_405 count(eval(status_code="501")) as responses_501 by method_category
+| eventstats sum(total_events) as overall_events
+| eval percentage=round(total_events/overall_events*100,4)
+| sort - total_events
+| table method_category total_events percentage responses_200 responses_404 responses_405 responses_501

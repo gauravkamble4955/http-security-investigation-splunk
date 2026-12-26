@@ -1,0 +1,11 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval uri=mvindex(fields,9)
+| where like(lower(uri),"%phpmyadmin%")
+| eval method=coalesce(mvindex(fields,7),"Missing")
+| eval status_code=coalesce(mvindex(fields,14),"Missing")
+| stats count as total_events by method status_code
+| eventstats sum(total_events) as overall_events
+| eval percentage=round(total_events/overall_events*100,4)
+| sort - total_events
+| table method status_code total_events percentage overall_events

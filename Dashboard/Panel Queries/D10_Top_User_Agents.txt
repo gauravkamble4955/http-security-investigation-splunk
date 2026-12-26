@@ -1,0 +1,7 @@
+index=main sourcetype=ICC_HTTP
+| eval user_agent=mvindex(split(_raw,urldecode("%09")),11)
+| eval user_agent=coalesce(user_agent,"Missing")
+| fields user_agent
+| top limit=10 user_agent
+| rename count as total_requests
+| table user_agent total_requests

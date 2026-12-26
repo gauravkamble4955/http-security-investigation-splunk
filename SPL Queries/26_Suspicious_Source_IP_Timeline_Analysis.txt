@@ -1,0 +1,12 @@
+index=main sourcetype=ICC_HTTP
+| eval src_ip=mvindex(split(_raw,urldecode("%09")),2)
+| eval source_category=case(
+    src_ip="192.168.203.63",src_ip,
+    src_ip="192.168.202.79",src_ip,
+    src_ip="192.168.202.102",src_ip,
+    src_ip="192.168.202.110",src_ip,
+    src_ip="192.168.202.118",src_ip,
+    true(),"Other_Sources"
+)
+| timechart span=1h count by source_category limit=0 useother=f
+| fillnull value=0

@@ -1,0 +1,10 @@
+index=main sourcetype=ICC_HTTP
+| eval user_agent=lower(mvindex(split(_raw,urldecode("%09")),11))
+| eval traffic_category=case(
+    like(user_agent,"%dirbuster%"),"DirBuster",
+    like(user_agent,"%nmap%"),"Nmap",
+    like(user_agent,"%nikto%"),"Nikto",
+    true(),"Other_Traffic"
+)
+| timechart span=1h count by traffic_category limit=0 useother=f
+| fillnull value=0

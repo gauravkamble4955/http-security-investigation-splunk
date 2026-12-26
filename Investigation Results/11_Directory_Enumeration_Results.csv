@@ -1,0 +1,6 @@
+method,"status_code","total_events",percentage,"scanner_events"
+HEAD,404,1289217,"100.00",1289244
+HEAD,"-",13,"0.00",1289244
+GET,200,5,"0.00",1289244
+HEAD,200,5,"0.00",1289244
+GET,404,4,"0.00",1289244

@@ -1,0 +1,18 @@
+index=main sourcetype=ICC_HTTP
+| eval user_agent=mvindex(split(_raw,urldecode("%09")),11)
+| eval ua_lower=lower(user_agent)
+| eval traffic_category=case(
+    isnull(user_agent),"Missing",
+    user_agent="-","Unspecified",
+    like(ua_lower,"%dirbuster%"),"DirBuster",
+    like(ua_lower,"%nmap%"),"Nmap",
+    like(ua_lower,"%nikto%"),"Nikto",
+    ua_lower="mozilla/5.0 sf/2.03b","Unverified Client",
+    match(ua_lower,"msie|trident|firefox|chrome|chromium|safari|opera"),"Browser-identifying",
+    true(),"Other"
+)
+| stats count as total_events by traffic_category
+| eventstats sum(total_events) as overall_events
+| eval percentage=round(total_events/overall_events*100,4)
+| sort - total_events
+| table traffic_category total_events percentage overall_events

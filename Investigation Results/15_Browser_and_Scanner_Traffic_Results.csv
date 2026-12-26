@@ -1,0 +1,9 @@
+"traffic_category","total_events",percentage,"overall_events"
+DirBuster,1289244,"62.9378",2048442
+"Browser-identifying",456347,"22.2778",2048442
+"Unverified Client",203846,"9.9513",2048442
+Unspecified,38525,"1.8807",2048442
+Missing,32820,"1.6022",2048442
+Nikto,14963,"0.7305",2048442
+Nmap,10629,"0.5189",2048442
+Other,2068,"0.1010",2048442

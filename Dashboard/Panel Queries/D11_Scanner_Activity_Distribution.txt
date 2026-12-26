@@ -1,0 +1,6 @@
+index=main sourcetype=ICC_HTTP
+| eval user_agent=lower(mvindex(split(_raw,urldecode("%09")),11))
+| eval scanner_category=case(like(user_agent,"%dirbuster%"),"DirBuster",like(user_agent,"%nikto%"),"Nikto",like(user_agent,"%nmap%"),"Nmap",true(),"Other")
+| where scanner_category!="Other"
+| stats count as total_requests by scanner_category
+| sort - total_requests

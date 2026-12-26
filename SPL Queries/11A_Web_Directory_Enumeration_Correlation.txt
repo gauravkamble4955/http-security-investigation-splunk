@@ -1,0 +1,19 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval uri=mvindex(fields,9)
+| eval status_code=coalesce(mvindex(fields,14),"Missing")
+| eval uri_path=lower(mvindex(split(uri,"?"),0))
+| eval path_category=mvappend(
+    if(like(uri_path,"%/admin%"),"/admin",null()),
+    if(like(uri_path,"%/phpmyadmin%"),"/phpmyadmin",null()),
+    if(like(uri_path,"%/cgi-bin%"),"/cgi-bin",null()),
+    if(like(uri_path,"%/login%"),"/login",null()),
+    if(like(uri_path,"%/scripts%"),"/scripts",null()),
+    if(like(uri_path,"%/config%"),"/config",null()),
+    if(like(uri_path,"%/index.php%"),"/index.php",null())
+)
+| where isnotnull(path_category)
+| mvexpand path_category
+| stats count as total_requests by path_category src_ip status_code
+| sort 0 path_category -total_requests

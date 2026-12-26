@@ -1,0 +1,17 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval method=mvindex(fields,7)
+| where method="POST"
+| eval src_ip=coalesce(mvindex(fields,2),"Missing")
+| eval status_code=coalesce(mvindex(fields,14),"Missing")
+| stats count as total_post_requests
+    count(eval(status_code="200")) as responses_200
+    count(eval(status_code="302")) as responses_302
+    count(eval(status_code="401")) as responses_401
+    count(eval(status_code="403")) as responses_403
+    count(eval(status_code="404")) as responses_404
+    by src_ip
+| eventstats sum(total_post_requests) as overall_post_requests
+| eval percentage=round(total_post_requests/overall_post_requests*100,4)
+| sort - total_post_requests
+| table src_ip total_post_requests percentage responses_200 responses_302 responses_401 responses_403 responses_404

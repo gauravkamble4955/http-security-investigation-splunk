@@ -1,0 +1,9 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=coalesce(mvindex(fields,2),"Missing")
+| eval dest_ip=coalesce(mvindex(fields,4),"Missing")
+| stats count as total_requests dc(dest_ip) as unique_destinations by src_ip
+| eval avg_requests_per_destination=round(total_requests/unique_destinations,2)
+| eval destination_coverage=round(unique_destinations/88*100,2)
+| sort - unique_destinations - total_requests
+| table src_ip total_requests unique_destinations avg_requests_per_destination destination_coverage

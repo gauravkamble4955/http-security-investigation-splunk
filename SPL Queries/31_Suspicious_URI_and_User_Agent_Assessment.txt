@@ -1,0 +1,32 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval uri=mvindex(fields,9)
+| eval user_agent=mvindex(fields,11)
+| eval ua_lower=lower(user_agent)
+| eval status_code=mvindex(fields,14)
+| eval method=mvindex(fields,7)
+| eval ua_category=case(
+    isnull(user_agent),"Missing",
+    user_agent="-","Unspecified",
+    like(ua_lower,"%dirbuster%"),"DirBuster",
+    like(ua_lower,"%nmap%"),"Nmap",
+    like(ua_lower,"%nikto%"),"Nikto",
+    ua_lower="mozilla/5.0 sf/2.03b","Unverified Client",
+    match(ua_lower,"msie|trident|firefox|chrome|chromium|safari|opera"),"Browser-identifying",
+    true(),"Other"
+)
+| eval uri_category=case(
+    isnull(uri) OR uri="-","Missing or Unspecified",
+    like(lower(uri),"%phpmyadmin%"),"phpMyAdmin-related",
+    true(),"Other URI"
+)
+| stats count as total_requests
+    count(eval(status_code="404")) as total_404
+    count(eval(status_code="200")) as total_200
+    count(eval(method="POST")) as total_post
+    count(eval(isnull(status_code))) as missing_status
+    by ua_category uri_category
+| eval percentage_404=round(total_404/total_requests*100,4)
+| eval percentage_200=round(total_200/total_requests*100,4)
+| sort - total_requests
+| table ua_category uri_category total_requests total_404 percentage_404 total_200 percentage_200 total_post missing_status

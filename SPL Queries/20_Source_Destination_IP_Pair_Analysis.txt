@@ -1,0 +1,9 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=coalesce(mvindex(fields,2),"Missing")
+| eval dest_ip=coalesce(mvindex(fields,4),"Missing")
+| stats count as total_requests by src_ip dest_ip
+| eventstats sum(total_requests) as overall_requests count as unique_pairs
+| eval percentage=round(total_requests/overall_requests*100,4)
+| sort - total_requests
+| table src_ip dest_ip total_requests percentage unique_pairs

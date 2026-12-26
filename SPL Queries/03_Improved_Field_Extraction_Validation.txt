@@ -1,0 +1,10 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval dest_ip=mvindex(fields,4)
+| eval method=mvindex(fields,7)
+| eval uri=mvindex(fields,9)
+| eval status_code=mvindex(fields,14)
+| stats count as total_events count(src_ip) as extracted_events count(status_code) as status_fields
+| eval failed_events=total_events-extracted_events
+| eval extraction_coverage=round(extracted_events/total_events*100,2)

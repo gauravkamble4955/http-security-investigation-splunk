@@ -1,0 +1,2 @@
+index=main sourcetype=ICC_HTTP
+| timechart span=1h count as total_requests

@@ -1,0 +1,9 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval uri=mvindex(fields,9)
+| where uri="/main.php"
+| stats count as total_requests by src_ip
+| eventstats sum(total_requests) as overall_requests
+| eval percentage=round(total_requests/overall_requests*100,4)
+| sort - total_requests

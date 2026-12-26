@@ -1,0 +1,35 @@
+HTTP URI Analysis — Search Failure and Resolution
+
+Date: 21 December 2026
+Environment: Splunk Enterprise 10.6.2.5, Windows 11
+
+Problem:
+The initial HTTP URI analysis search failed after processing 1,289,376 events.
+
+Error:
+createSpillDir: Could not symlink directory
+
+Additional warning:
+Maximum automatic field extraction limit of 100 exceeded.
+
+Diagnostic approach:
+- Examined Search Job Inspector.
+- Reviewed search.log.
+- Identified temporary directory symbolic link failure.
+
+Workaround:
+- Changed search mode from Verbose Mode to Fast Mode.
+- Simplified URI field extraction.
+- Restricted unnecessary fields.
+- Replaced the original aggregation with the top command.
+
+Validation:
+Total events processed: 2,048,442
+Statistics results: 20
+Event sampling: None
+Search status: Successful
+
+No dataset re-ingestion, Windows permission changes or Splunk configuration changes were required.
+
+Status:
+Immediate search failure resolved through query optimisation. Underlying symbolic link issue remains unverified.

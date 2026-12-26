@@ -1,0 +1,10 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval dest_ip=mvindex(fields,4)
+| bin _time span=5m
+| stats count as total_requests dc(dest_ip) as unique_destinations by _time src_ip
+| where total_requests>=1000
+| eval detection_rule="DR03 - Excessive HTTP Request Volume"
+| sort 0 - total_requests
+| table _time src_ip total_requests unique_destinations detection_rule

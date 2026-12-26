@@ -1,0 +1,11 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval user_agent=mvindex(fields,11)
+| where like(lower(user_agent),"%nmap%")
+| eval method=coalesce(mvindex(fields,7),"Missing")
+| eval status_code=coalesce(mvindex(fields,14),"Missing")
+| stats count as total_events by method status_code
+| eventstats sum(total_events) as scanner_events
+| eval percentage=round(total_events/scanner_events*100,4)
+| sort - total_events
+| table method status_code total_events percentage scanner_events

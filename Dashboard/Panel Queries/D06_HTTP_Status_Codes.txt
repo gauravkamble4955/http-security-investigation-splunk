@@ -1,0 +1,14 @@
+index=main sourcetype=ICC_HTTP
+| eval status_code=mvindex(split(_raw,urldecode("%09")),14)
+| eval status_category=case(
+    isnull(status_code),"Missing",
+    status_code="-","Unspecified",
+    status_code="404","404",
+    status_code="200","200",
+    status_code="400","400",
+    status_code="303","303",
+    status_code="403","403",
+    true(),"Other Status Codes"
+)
+| stats count as total_requests by status_category
+| sort - total_requests

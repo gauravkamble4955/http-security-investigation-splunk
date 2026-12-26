@@ -1,0 +1,7 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval field_count=mvcount(fields)
+| eval status_code=mvindex(fields,14)
+| eval status_available=if(isnull(status_code),"Missing","Available")
+| stats count by field_count status_available
+| sort - count

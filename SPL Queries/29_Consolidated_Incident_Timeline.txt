@@ -1,0 +1,26 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval dest_ip=mvindex(fields,4)
+| eval method=mvindex(fields,7)
+| eval user_agent=lower(mvindex(fields,11))
+| eval status_code=mvindex(fields,14)
+| eval scanner_flag=if(
+    like(user_agent,"%dirbuster%")
+    OR like(user_agent,"%nmap%")
+    OR like(user_agent,"%nikto%"),1,0)
+| timechart span=1h
+    count as total_requests
+    dc(src_ip) as unique_sources
+    dc(dest_ip) as unique_destinations
+    sum(scanner_flag) as scanner_events
+    count(eval(method="POST")) as total_post
+    count(eval(status_code="404")) as total_404
+    count(eval(status_code="200")) as total_200
+    count(eval(match(status_code,"^5[0-9]{2}$"))) as total_5xx
+    count(eval(isnull(status_code))) as missing_status
+| fillnull value=0
+| eval percentage_scanner=if(total_requests>0,round(scanner_events/total_requests*100,4),0)
+| eval percentage_404=if(total_requests>0,round(total_404/total_requests*100,4),0)
+| sort 0 _time
+| table _time total_requests unique_sources unique_destinations scanner_events percentage_scanner total_post total_404 percentage_404 total_200 total_5xx missing_status

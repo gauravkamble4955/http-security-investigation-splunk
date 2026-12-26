@@ -1,0 +1,14 @@
+index=main sourcetype=ICC_HTTP
+| eval src_ip=coalesce(mvindex(split(_raw,urldecode("%09")),2),"Missing")
+| eval uri=mvindex(split(_raw,urldecode("%09")),9)
+| eval status_code=mvindex(split(_raw,urldecode("%09")),14)
+| eval uri=if(uri="-",null(),uri)
+| fields src_ip uri status_code
+| stats count as total_requests
+    estdc(uri) as estimated_unique_uris
+    count(eval(status_code="404")) as total_404
+    by src_ip
+| eval estimated_uri_diversity=round(estimated_unique_uris/total_requests*100,4)
+| eval percentage_404=round(total_404/total_requests*100,4)
+| sort - estimated_unique_uris - total_requests
+| table src_ip total_requests estimated_unique_uris estimated_uri_diversity total_404 percentage_404

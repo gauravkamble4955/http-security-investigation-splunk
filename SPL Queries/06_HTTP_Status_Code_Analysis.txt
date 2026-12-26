@@ -1,0 +1,9 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval status_code=mvindex(fields,14)
+| eval status_code=coalesce(status_code,"Missing")
+| stats count as total_requests by status_code
+| eventstats sum(total_requests) as overall_requests
+| eval percentage=round(total_requests/overall_requests*100,2)
+| sort - total_requests
+| table status_code total_requests percentage

@@ -1,0 +1,16 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval dest_ip=mvindex(fields,4)
+| eval user_agent=lower(mvindex(fields,11))
+| eval scanner_category=case(
+    like(user_agent,"%dirbuster%"),"DirBuster",
+    like(user_agent,"%nikto%"),"Nikto",
+    like(user_agent,"%nmap%"),"Nmap",
+    true(),"Other")
+| where scanner_category!="Other"
+| bin _time span=5m
+| stats count as scanner_events dc(dest_ip) as unique_destinations by _time src_ip scanner_category
+| eval detection_rule="DR02 - Scanner-Identifying User-Agents"
+| sort 0 - scanner_events
+| table _time src_ip scanner_category scanner_events unique_destinations detection_rule

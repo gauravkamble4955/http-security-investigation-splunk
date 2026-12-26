@@ -1,0 +1,77 @@
+MULTIPLE URI SEARCH FAILURE AND RESOLUTION
+
+Analyst: Gaurav Kamble
+Date: 21 December 2026
+Platform: Splunk Enterprise 10.6.2.5
+Operating System: Windows 11
+Dataset: ICC_HTTP
+Investigation Reference: Figure 22
+
+1. ISSUE DESCRIPTION
+
+The initial Multiple URI Analysis search failed while attempting to calculate exact distinct URI counts using the dc() function.
+
+Search settings:
+- All time
+- Fast Mode
+- No Event Sampling
+
+2. ERROR IDENTIFICATION
+
+The Splunk Job Inspector search.log file was examined.
+
+Error timestamp: 21 December 2026, 22:36:25.651
+
+Search job ID: 1797892573.8
+
+Error message:
+
+Phase_1 failed due to: createSpillDir: Could not symlink directory
+
+Search status: FAILED
+
+3. TECHNICAL ASSESSMENT
+
+The immediate search failure was associated with Splunk's inability to create a symbolic link for its temporary spill directory.
+
+High-cardinality distinct counting may have contributed to increased search resource requirements.
+
+The underlying reason for the symbolic link failure was not independently established.
+
+A similar search execution error was previously encountered during Figure 9.
+
+4. RESOLUTION
+
+The original SPL query was optimised by replacing:
+
+dc(uri)
+
+With:
+
+estdc(uri)
+
+The revised search used estimated distinct counting to reduce resource requirements.
+
+5. VALIDATION RESULTS
+
+Total HTTP requests: 2,048,442
+Statistical results: 71
+Total HTTP 404 responses: 1,728,271
+Duplicate source rows: 0
+Missing statistical field values: 0
+
+The exported CSV was reviewed and the request and HTTP 404 counts matched previously established investigation totals.
+
+6. LIMITATIONS
+
+The revised search produces estimated distinct URI counts rather than exact counts.
+
+The underlying symbolic link issue has not been permanently resolved.
+
+7. FINAL STATUS
+
+Optimised search: SUCCESSFUL
+Investigation results: VALIDATED
+Figure 22 search execution: COMPLETED
+
+The search workaround allowed the investigation to continue without requiring dataset re-ingestion or changes to Splunk configuration.

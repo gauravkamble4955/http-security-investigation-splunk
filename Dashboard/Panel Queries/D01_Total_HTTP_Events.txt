@@ -1,0 +1,2 @@
+index=main sourcetype=ICC_HTTP
+| stats count as total_http_events

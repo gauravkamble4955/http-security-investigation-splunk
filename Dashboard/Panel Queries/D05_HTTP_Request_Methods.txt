@@ -1,0 +1,10 @@
+index=main sourcetype=ICC_HTTP
+| eval method=mvindex(split(_raw,urldecode("%09")),7)
+| eval method_category=case(
+    method="HEAD","HEAD",
+    method="GET","GET",
+    method="POST","POST",
+    true(),"Other Methods"
+)
+| stats count as total_requests by method_category
+| sort - total_requests

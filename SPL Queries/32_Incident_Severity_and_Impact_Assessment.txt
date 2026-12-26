@@ -1,0 +1,32 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval dest_ip=mvindex(fields,4)
+| eval method=mvindex(fields,7)
+| eval uri=mvindex(fields,9)
+| eval user_agent=lower(mvindex(fields,11))
+| eval status_code=mvindex(fields,14)
+| eval scanner_flag=if(
+    like(user_agent,"%dirbuster%")
+    OR like(user_agent,"%nmap%")
+    OR like(user_agent,"%nikto%"),1,0)
+| stats count as total_events
+    dc(src_ip) as unique_sources
+    dc(dest_ip) as unique_destinations
+    sum(scanner_flag) as scanner_events
+    count(eval(status_code="200")) as total_200
+    count(eval(status_code="401")) as total_401
+    count(eval(status_code="403")) as total_403
+    count(eval(status_code="404")) as total_404
+    count(eval(match(status_code,"^5[0-9]{2}$"))) as total_5xx
+    count(eval(method="POST")) as total_post
+    count(eval(like(lower(uri),"%phpmyadmin%"))) as phpmyadmin_events
+    count(eval(isnull(status_code))) as missing_status
+| transpose 0 column_name=indicator
+| rename "row 1" as recorded_count
+| eval percentage_of_events=if(
+    indicator="unique_sources"
+    OR indicator="unique_destinations",
+    "N/A",
+    tostring(round(recorded_count/2048442*100,4)))
+| table indicator recorded_count percentage_of_events

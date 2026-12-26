@@ -1,0 +1,5 @@
+"method_category","total_events",percentage,"responses_200","responses_404","responses_405","responses_501"
+"Other Standard Methods",3961,"63.1537",2091,259,277,31
+"Other Method Values",988,"15.7526",38,67,101,271
+"Missing or Unspecified",876,"13.9668",1,291,0,2
+"Extended Methods",447,"7.1269",50,18,137,28

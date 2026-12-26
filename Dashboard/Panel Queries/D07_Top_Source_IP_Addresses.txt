@@ -1,0 +1,5 @@
+index=main sourcetype=ICC_HTTP
+| eval src_ip=mvindex(split(_raw,urldecode("%09")),2)
+| stats count as total_requests by src_ip
+| sort - total_requests
+| head 10

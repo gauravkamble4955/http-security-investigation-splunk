@@ -1,0 +1,12 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=mvindex(fields,2)
+| eval uri=mvindex(fields,9)
+| where isnotnull(uri) AND uri!="-"
+| fields _time src_ip uri
+| bin _time span=5m
+| stats count as total_requests estdc(uri) as estimated_unique_uris by _time src_ip
+| where estimated_unique_uris>=500
+| eval detection_rule="DR05 - Unusual URI Diversity"
+| sort 0 - estimated_unique_uris - total_requests
+| table _time src_ip total_requests estimated_unique_uris detection_rule

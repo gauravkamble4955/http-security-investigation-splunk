@@ -1,0 +1,20 @@
+index=main sourcetype=ICC_HTTP
+| eval fields=split(_raw,urldecode("%09"))
+| eval src_ip=coalesce(mvindex(fields,2),"Missing")
+| eval dest_ip=mvindex(fields,4)
+| eval method=mvindex(fields,7)
+| eval status_code=mvindex(fields,14)
+| eval user_agent=lower(mvindex(fields,11))
+| eval scanner_event=if(match(user_agent,"dirbuster|nmap|nikto"),1,0)
+| fields src_ip dest_ip method status_code scanner_event
+| stats count as total_requests
+    dc(dest_ip) as unique_destinations
+    count(eval(status_code="404")) as total_404
+    count(eval(method="POST")) as total_post
+    sum(scanner_event) as scanner_events
+    by src_ip
+| eval percentage_404=round(total_404/total_requests*100,4)
+| eval percentage_post=round(total_post/total_requests*100,4)
+| eval percentage_scanner=round(scanner_events/total_requests*100,4)
+| sort - total_requests
+| table src_ip total_requests unique_destinations total_404 percentage_404 total_post percentage_post scanner_events percentage_scanner
